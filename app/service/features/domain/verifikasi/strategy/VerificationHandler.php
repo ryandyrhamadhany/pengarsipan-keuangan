@@ -3,8 +3,8 @@
 namespace App\service\features\handler\verification_handler;
 
 use App\Models\BudgetSubmission;
-use App\service\features\handler\checklist_factory\ChecklistFactory;
-use App\service\features\handler\pdf_handler\PDFHandler;
+use App\service\features\handler\ChecklistBuilder;
+use App\service\features\handler\PDFProcessor;
 use Illuminate\Http\Request;
 use Log;
 
@@ -22,10 +22,10 @@ abstract class VerificationHandler
     public $checklistFactory;
     public $pdfHandler;
 
-    public function __construct()
+    public function __construct(PDFProcessor $pdf, ChecklistBuilder $checklist)
     {
-        $this->checklistFactory = new ChecklistFactory();
-        $this->pdfHandler = new PDFHandler();
+        $this->pdfHandler = $pdf;
+        $this->checklistFactory = $checklist;
     }
 
     public function setSubmission(string $id): void

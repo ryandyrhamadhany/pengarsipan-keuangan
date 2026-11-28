@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Features\domain\Pengajuan;
 use App\Http\Controllers\Controller;
 use App\Models\FundingSource;
 use App\Models\PaymentMethod;
+use App\service\features\domain\pengajuan\SubmissionMetricService;
 use App\service\features\domain\pengajuan\SubmissionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\Auth;
 class SubmissionWebController extends Controller
 {
     public function __construct(
-        protected SubmissionService $service
+        protected SubmissionService $service,
+        protected SubmissionMetricService $metric
     ) {}
     /**
      * Display a listing of the resource.
@@ -23,10 +25,10 @@ class SubmissionWebController extends Controller
         $items = $this->service->getAllSubmissions($user->id)->paginate(10, ['*'], 'semua');
         $type = 'semua';
 
-        $bulanini = $this->service->getSubmitCountByMounth($user->id);
-        $menunggu = $this->service->getSubmitWaitingVerifyCount($user->id);
-        $perbaiki = $this->service->getSubmitNeedFixCount($user->id);
-        $selesai = $this->service->getSubmitIsDone($user->id);
+        $bulanini = $this->metric->getSubmitCountByMounth($user->id);
+        $menunggu = $this->metric->getSubmitWaitingVerifyCount($user->id);
+        $perbaiki = $this->metric->getSubmitNeedFixCount($user->id);
+        $selesai = $this->metric->getSubmitIsDone($user->id);
 
         return view('features.pengajuan.home', compact('items', 'type', 'bulanini', 'menunggu', 'perbaiki', 'selesai'));
     }
@@ -36,10 +38,10 @@ class SubmissionWebController extends Controller
         $user = Auth::user();
         $items = $this->service->getSubmissionByType($user->id, $type)->paginate(10, ['*'], $type);
 
-        $bulanini = $this->service->getSubmitCountByMounth($user->id);
-        $menunggu = $this->service->getSubmitWaitingVerifyCount($user->id);
-        $perbaiki = $this->service->getSubmitNeedFixCount($user->id);
-        $selesai = $this->service->getSubmitIsDone($user->id);
+        $bulanini = $this->metric->getSubmitCountByMounth($user->id);
+        $menunggu = $this->metric->getSubmitWaitingVerifyCount($user->id);
+        $perbaiki = $this->metric->getSubmitNeedFixCount($user->id);
+        $selesai = $this->metric->getSubmitIsDone($user->id);
 
         return view('features.pengajuan.home', compact('items', 'type', 'bulanini', 'menunggu', 'perbaiki', 'selesai'));
     }

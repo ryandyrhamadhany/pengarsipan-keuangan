@@ -1,6 +1,6 @@
 <?php
 
-namespace App\service\features\handler\checklist_factory;
+namespace App\service\features\handler;
 
 use App\Models\BudgetSubmission;
 use Illuminate\Support\Facades\Storage;
@@ -10,7 +10,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Illuminate\Http\Request;
 use Str;
 
-class ChecklistFactory
+class ChecklistBuilder
 {
 
     private $fileChecklist; // file tamplate

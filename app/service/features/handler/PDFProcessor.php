@@ -1,16 +1,13 @@
 <?php
 
-namespace App\service\features\handler\pdf_handler;
+namespace App\service\features\handler;
 
 use App\Models\BudgetSubmission;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
-// use App\service\features\handler\pdf_handler\PDFHandler;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Number;
-use PhpParser\Node\Expr\Cast\Double;
 
-class PDFHandler
+class PDFProcessor
 {
     private string $directory = 'private';
 
@@ -74,7 +71,8 @@ class PDFHandler
         return $size;
     }
 
-    public function getPath($path) : string {
+    public function getPath($path): string
+    {
         return Storage::disk('private')->path($path);
     }
 }

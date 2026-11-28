@@ -4,10 +4,10 @@ namespace App\service\features\domain\pengajuan;
 
 use App\Models\BudgetSubmission;
 use App\Models\User;
-use App\service\features\handler\checklist_factory\ChecklistFactory;
+use App\service\features\handler\ChecklistBuilder;
+use App\service\features\handler\PDFProcessor;
 use Illuminate\Http\Request;
 
-use App\service\features\handler\pdf_handler\PDFHandler;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 
@@ -16,7 +16,7 @@ class SubmissionService
     private $pdfHandler;
     private $checklistFactory;
 
-    public function __construct(PDFHandler $pdf, ChecklistFactory $checklist)
+    public function __construct(PDFProcessor $pdf, ChecklistBuilder $checklist)
     {
         $this->pdfHandler = $pdf;
         $this->checklistFactory = $checklist;
@@ -136,41 +136,7 @@ class SubmissionService
         return $this->checklistFactory->getChecklistValue($submit);
     }
 
-    // ---
-
-    public function getSubmitCountByMounth(int $id): int
-    {
-        return BudgetSubmission::with('user')
-            ->where('user_id', $id)
-            ->whereMonth('updated_at', now()->month)
-            ->whereYear('updated_at', now()->year)
-            ->count();
-    }
-
-    public function getSubmitWaitingVerifyCount(int $id): int
-    {
-        return BudgetSubmission::with('user')
-            ->where('user_id', $id)
-            ->where('verification_status', 0)
-            ->where('is_return', 0)
-            ->count();
-    }
-
-    public function getSubmitNeedFixCount(int $id): int
-    {
-        return BudgetSubmission::with('user')
-            ->where('user_id', $id)
-            ->where('is_return', 1)
-            ->count();
-    }
-
-    public function getSubmitIsDone(int $id): int
-    {
-        return BudgetSubmission::with('user')
-            ->where('user_id', $id)
-            ->where('is_archive', 1)
-            ->count();
-    }
+    
 
     // ---------------------------------------------------------------------------------------------------
 
