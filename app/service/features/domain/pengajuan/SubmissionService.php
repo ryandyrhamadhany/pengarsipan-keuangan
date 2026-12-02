@@ -6,6 +6,7 @@ use App\Models\BudgetSubmission;
 use App\Models\User;
 use App\service\features\handler\ChecklistBuilder;
 use App\service\features\handler\PDFProcessor;
+use App\service\features\notification\SubmissionNotification;
 use Illuminate\Http\Request;
 
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +23,11 @@ class SubmissionService
         $this->checklistFactory = $checklist;
     }
 
-    public function createSubmission(User $user, Request $request): void
+    public function createSubmission(
+        User $user,
+        Request $request,
+        SubmissionNotification $notification
+    ): void
     {
         // buat path file pdf pengajuan
         $path = $this->pdfHandler->savePDF(
@@ -49,11 +54,19 @@ class SubmissionService
         ]);
 
         $this->checklistFactory->setDefaultValueChecklist($pengajuan);
+
+        $notification->send(
+            'Ada pengajuan baru dari
+            <span class="text-blue-600 font-bold">' . e($pengajuan->user->name) . '</span>
+            (Divisi <span class="text-blue-600 font-bold">' . e($pengajuan->user->role) . '</span>) yang perlu diverifikasi.',
+            $pengajuan->id
+        );
     }
 
     public function fixingSubmission(Request $request, string $id)
     {
-        $pengajuan = BudgetSubmission::with('user')->with('finance_officer')->findOrFail($id);
+        $pengajuan = $this->getSubmissionById($id);
+
         $file = $request->file('file_pengajuan');
         $path = $this->pdfHandler->updatePDF($pengajuan, $file);
 
@@ -142,7 +155,7 @@ class SubmissionService
 
     public function updateSubmission(Request $request, string $id): void
     {
-        $pengajuan = BudgetSubmission::findOrFail($id);
+        $pengajuan = $this->getSubmissionById($id);
 
         //  update file pdf
         $file = $request->file('file');
@@ -163,11 +176,11 @@ class SubmissionService
     {
         $pengajuan = BudgetSubmission::findOrFail($id);
 
-        if (Storage::disk('private')->exists($pengajuan->path_file_submission) && $pengajuan->path_file_submission) {
+        if (Storage::disk('private')->exists($pengajuan->path_file_submission)) {
             Storage::disk('private')->delete($pengajuan->path_file_submission);
         }
 
-        if (Storage::disk('private')->exists($pengajuan->path_file_requirements_status) && $pengajuan->path_file_requirements_status) {
+        if (Storage::disk('private')->exists($pengajuan->path_file_requirements_status)) {
             Storage::disk('private')->delete($pengajuan->path_file_requirements_status);
         }
 

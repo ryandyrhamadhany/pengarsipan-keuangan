@@ -98,7 +98,7 @@ require __DIR__ . '/auth.php';
 Route::middleware('auth', 'verified')->group(function () {
     // =============================================================== api Submission
     Route::resource('/submit', SubmissionApiController::class)
-        ->only(['store', 'update', 'destroy', 'stream', 'download']);
+        ->only(['store', 'update', 'destroy']);
     Route::put('/submit/fixing/{id}', [SubmissionController::class, 'fixing'])->name('submit.fixing');
     Route::get('/submit/file/stream/{id}', [SubmissionApiController::class, 'stream'])->name('submit.stream');
     Route::get('/submit/file/download/{id}', [SubmissionApiController::class, 'download'])->name('submit.download');

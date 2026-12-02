@@ -17,7 +17,7 @@ class PDFProcessor
             return null;
         }
 
-        $filename = time() . '_' . $file->getClientOriginalName();
+        $filename = $this->generateName($file->getClientOriginalName());
         return $file->storeAs('pengajuan', $filename, $this->directory);
     }
 
@@ -25,7 +25,7 @@ class PDFProcessor
     {
         // return $path;
         if (! $file) {
-            Log::info('Tidak ada file baru yang diunggah untuk pengajuan ID: ' . $budgetSubmission->id . '. Menggunakan file lama.');
+            // Log::info('Tidak ada file baru yang diunggah untuk pengajuan ID: ' . $budgetSubmission->id . '. Menggunakan file lama.');
             return $budgetSubmission->path_file_submission;
         }
 
@@ -35,13 +35,15 @@ class PDFProcessor
             Storage::disk('private')->exists($budgetSubmission->path_file_submission)
         ) {
             Storage::disk('private')->delete($budgetSubmission->path_file_submission);
+        } else {
+            return null;
         }
 
         // 2. Upload file baru (selalu dieksekusi selama $file ada)
-        $fileName = time() . '_' . $file->getClientOriginalName();
+        $fileName = $this->generateName($file->getClientOriginalName());
 
-        Log::info('Mengunggah file baru untuk pengajuan ID: ' . $budgetSubmission->id . '. Nama file: ' . $fileName);
-        return $file->storeAs('pengajuan', $fileName, 'private');
+        // Log::info('Mengunggah file baru untuk pengajuan ID: ' . $budgetSubmission->id . '. Nama file: ' . $fileName);
+        return $file->storeAs('pengajuan', $fileName, $this->directory);
     }
 
     public function createArchivePDF(string $path): ?string
@@ -71,8 +73,13 @@ class PDFProcessor
         return $size;
     }
 
-    public function getPath($path): string
+    public function getPath(string $path): string
     {
         return Storage::disk('private')->path($path);
+    }
+
+    private function generateName(string $filename): string
+    {
+        return time() . '_' . $filename;
     }
 }

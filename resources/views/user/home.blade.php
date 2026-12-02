@@ -208,7 +208,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <a href="{{ route('pengajuan.show', $submit->id) }}"
+                            <a href="{{ route('submit.show', $submit->id) }}"
                                 class="flex-shrink-0 ml-4 px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg">
                                 Detail
                             </a>

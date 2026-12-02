@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Features\domain\Pengajuan;
 
 use App\Http\Controllers\Controller;
 use App\service\features\domain\pengajuan\SubmissionService;
+use App\service\features\notification\NotificationDivisi;
 use Auth;
 use Illuminate\Http\Request;
 
@@ -60,7 +61,8 @@ class SubmissionApiController extends Controller
         ]);
 
         // $submit_service = new SubmissionService();
-        $this->service->createSubmission($user, $request);
+        $notification = new NotificationDivisi();
+        $this->service->createSubmission($user, $request, $notification);
 
         return redirect()->route('user.monitoring')->with('success', 'Berhasil Mengirim Pengajuan');
     }
@@ -78,7 +80,14 @@ class SubmissionApiController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate([
+            'name' => 'required|string',
+            'file' => 'mimes:pdf|max:51200|nullable',
+        ]);
+
+        $this->service->updateSubmission($request, $id);
+
+        return redirect()->route('submit.index')->with('success', 'Berhasil Mengupdate Pengajuan');
     }
 
     /**
@@ -86,6 +95,7 @@ class SubmissionApiController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $this->service->deleteSubmission($id);
+        return redirect()->route('submit.index')->with('success', 'Berhasil Menghapus Pengajuan');
     }
 }

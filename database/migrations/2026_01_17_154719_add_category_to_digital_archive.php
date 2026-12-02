@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('digital_archives', function (Blueprint $table) {
-            $table->foreignId('category_id')->after('id')->constrained('categories')->cascadeOnDelete();
+            // $table->foreignId('category_id')->after('id')->constrained('categories')->cascadeOnDelete();
         });
     }
 

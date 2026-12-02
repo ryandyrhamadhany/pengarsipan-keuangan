@@ -24,16 +24,22 @@ class ChecklistBuilder
         $this->sourcePath = 'template/' . $this->fileChecklist;
     }
 
+    private function generateName(string $submitName): string
+    {
+        // perbaiki nama pengajuan untuk path file
+        $namaPengajuan = str_replace(' ', '_', $submitName);
+        $checklistName = str_replace('_main', '', $this->fileChecklist);
+
+        // nama file checklist
+        return time() . '_' . $namaPengajuan . '_' . $checklistName;
+    }
+
     // ============================================================================ Utama
     // membuat file checklist baru
     public function createChecklist(string $submit_name): string
     {
-        // perbaiki nama pengajuan untuk path file
-        $namaPengajuan = str_replace(' ', '_', $submit_name);
-        $checklistName = str_replace('_main', '', $this->fileChecklist);
-
-        // nama file checklist dan buat path
-        $newFileName = time() . '_' . $namaPengajuan . '_' . $checklistName;
+        // nama file checklist dan buat path baru
+        $newFileName = $this->generateName($submit_name);
         $destinationPath = 'metadata_pengajuan/' . $newFileName;
 
         // Cek apakah file source template checklist ada
@@ -45,7 +51,8 @@ class ChecklistBuilder
                 Storage::disk('private')->makeDirectory($destinationDir);
             }
 
-            // Copy file
+            // Copy file tamplate ke path tujuan 
+            // dengan nama yang ditentukan
             Storage::disk('private')->copy($this->sourcePath, $destinationPath);
         }
 
@@ -112,6 +119,10 @@ class ChecklistBuilder
     // set centang awal checklist
     public function setDefaultValueChecklist(BudgetSubmission $budgetSubmission): void
     {
+        $worksheet = null;
+        $spreadsheet = null;
+        $filePathMetadata = null;
+
         if (Storage::disk('private')->exists($budgetSubmission->path_file_requirements_status)) {
             $filePathMetadata = Storage::disk('private')->path($budgetSubmission->path_file_requirements_status);
             $spreadsheet = IOFactory::load($filePathMetadata);
@@ -123,21 +134,24 @@ class ChecklistBuilder
 
         for ($i = $startCell; $i <= $endCell; $i++) {
             // auto checklist
-            if (
-                $worksheet->getCell("D{$i}")->getValue() === null &&
-                $worksheet->getCell("E{$i}")->getValue() === null &&
-                $worksheet->getCell("F{$i}")->getValue() === null
-            ) {
-                $worksheet->setCellValue("D{$i}", 'Y');
-            }
+            $worksheet->setCellValue("D{$i}", 'Y');
+            $worksheet->setCellValue("G{$i}", 'Y');
+            // if (
+            //     $worksheet->getCell("D{$i}")->getValue() === null &&
+            //     $worksheet->getCell("E{$i}")->getValue() === null &&
+            //     $worksheet->getCell("F{$i}")->getValue() === null
+            // ) {
+            //     $worksheet->setCellValue("D{$i}", 'Y');
+            // }
 
-            if (
-                $worksheet->getCell("G{$i}")->getValue() === null &&
-                $worksheet->getCell("H{$i}")->getValue() === null
-            ) {
-                $worksheet->setCellValue("G{$i}", 'Y');
-            }
+            // if (
+            //     $worksheet->getCell("G{$i}")->getValue() === null &&
+            //     $worksheet->getCell("H{$i}")->getValue() === null
+            // ) {
+            //     $worksheet->setCellValue("G{$i}", 'Y');
+            // }
         }
+
         $writer = new Xlsx($spreadsheet);
         $writer->save($filePathMetadata);
     }
@@ -260,12 +274,7 @@ class ChecklistBuilder
     // update nama checklist
     public function updateChecklist(BudgetSubmission $budgetSubmission, Request $request): ?string
     {
-        // ubah spasi menjadi underscore
-        $namaPengajuan = str_replace(' ', '_', $request->name);
-
-        // nama file checklist
-        $checkName = str_replace('_main', '', $this->fileChecklist);
-        $newFileName = time() . '_' . $namaPengajuan . '_' . $checkName;
+        $newFileName = $this->generateName($request->name);
         $destinationPath = 'metadata_pengajuan/' . $newFileName;
 
         // rename file requirements checklist
@@ -274,6 +283,8 @@ class ChecklistBuilder
             Storage::disk('private')->exists($budgetSubmission->path_file_requirements_status)
         ) {
             Storage::disk('private')->move($budgetSubmission->path_file_requirements_status, $destinationPath);
+        } else {
+            return null;
         }
 
         return $destinationPath;
