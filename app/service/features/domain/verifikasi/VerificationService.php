@@ -4,22 +4,39 @@ namespace App\service\features\domain\verifikasi;
 
 use App\Models\BudgetSubmission;
 use App\Models\User;
+use App\service\features\domain\verifikasi\strategy\VerificationResolver;
 use App\service\features\handler\verification_handler\VerificationHandlerBendahara;
-use App\service\features\handler\checklist_factory\ChecklistFactory;
-use App\service\features\handler\verification_handler\VerificationHandler;
+use App\service\features\handler\ChecklistBuilder;
 use App\service\features\handler\verification_handler\VerificationHandlerKeuangan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class VerificationService
 {
-    private User $verificator;
     private $checklistFactory;
 
-    public function __construct()
+    public function __construct(ChecklistBuilder $checklist)
     {
-        $this->verificator = Auth::user();
-        $this->checklistFactory = new ChecklistFactory();
+        $this->checklistFactory = $checklist;
+    }
+
+    public function verify(
+        string $idSubmit,
+        User $user,
+        Request $request,
+        VerificationResolver $verification
+    ): bool {
+
+        $status = $verification->setVerificator($idSubmit, $user);
+        if (!$status) {
+            return false;
+        }
+
+        $verification
+            ->resolveVerify($request)
+            ->addWatermark()
+            ->updateSubmission($request);
+
+        return true;
     }
 
     public function keuanganVerify(Request $request, string $id): bool

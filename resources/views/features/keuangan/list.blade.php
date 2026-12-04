@@ -8,9 +8,9 @@
         <div class="max-w-7xl mx-auto sm:px-2 lg:px-4">
             {{-- ================= SEARCH & FILTER ================= --}}
             <div class="bg-white rounded-md shadow-md border border-gray-200 p-6 mb-4">
-                <form method="GET" action="{{route('verification.search')}}" class="space-y-5">
+                {{-- <form method="GET" action="{{route('verification.search')}}" class="space-y-5">
                     
-                    {{-- Search --}}
+                    Search
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Cari Pengajuan</label>
                         <div class="relative">
@@ -26,10 +26,10 @@
                         </div>
                     </div>
 
-                    {{-- Date Range & Buttons --}}
+                    Date Range & Buttons
                     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
                         
-                        {{-- Date Inputs --}}
+                        Date Inputs
                         <div class="flex flex-col sm:flex-row gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Mulai Tanggal</label>
@@ -43,7 +43,7 @@
                             </div>
                         </div>
 
-                        {{-- Action Buttons --}}
+                        Action Buttons
                         <div class="flex gap-3">
                             <a href="{{ url()->current() }}"
                                 class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-md transition-colors">
@@ -65,7 +65,7 @@
                         </div>
                     </div>
 
-                </form>
+                </form> --}}
             </div>
 
             {{-- ================= DAFTAR PENGAJUAN DIPROSES ================= --}}

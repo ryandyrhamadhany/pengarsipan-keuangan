@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\BudgetSubmission;
 use App\Models\Pengajuan;
+use App\service\features\domain\pengajuan\SubmissionMetricService;
 use App\service\features\domain\pengajuan\SubmissionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,30 +15,18 @@ class UserController extends Controller
 {
 
     public function __construct(
-        protected SubmissionService $service
+        protected SubmissionService $service,
+        protected SubmissionMetricService $metric
     ) {}
 
     public function index() // dashboard pengajuan
     {
         $userId = Auth::id();
 
-        // TOTAL
-        $all_submit = BudgetSubmission::where('user_id', $userId)->count();
-
-        // BELUM LENGKAP
-        $belum_lengkap = BudgetSubmission::where('user_id', $userId)
-            ->where('requirements_status', 'Belum Lengkap')
-            ->count();
-
-        // BELUM DIVERIFIKASI
-        $belum_diverifikasi = BudgetSubmission::where('user_id', $userId)
-            ->where('verification_status', 0)->where('is_archive', 0)
-            ->count();
-
-        // SELESAI
-        $selesai = BudgetSubmission::where('user_id', $userId)
-            ->where('verification_status', 1)->where('is_archive', 0)
-            ->count();
+        $all_submit = $this->metric->getCountAllSubmit($userId);
+        $belum_lengkap = $this->metric->getSubmitNeedFixCount($userId);
+        $belum_diverifikasi = $this->metric->getSubmitWaitingVerifyCount($userId);
+        $selesai = $this->metric->getSubmitIsDone($userId);
 
         // BudgetSubmission TERBARU
         $submission_new = BudgetSubmission::where('user_id', $userId)
@@ -45,7 +34,7 @@ class UserController extends Controller
             ->take(5)
             ->paginate(5, ['*'], 'new_submit');
 
-        return view('user.home', compact(
+        return view('user.dashboard', compact(
             'all_submit',
             'belum_lengkap',
             'belum_diverifikasi',

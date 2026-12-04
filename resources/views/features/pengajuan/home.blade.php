@@ -266,7 +266,7 @@
                             <div class="w-52 text-center text-xs text-gray-500">Silahkan isi data yang diperlukan untuk
                                 membuat pengajuan</div>
                             <a href="{{ route('submit.create') }}"
-                                class="rounded-lg bg-blue-500 p-2 px-4 font-bold text-white">Buat Pengajuan</a>
+                                class="rounded-lg bg-blue-500 p-2 px-4 font-bold text-white hover:bg-blue-600 transition-all duration-200">Buat Pengajuan</a>
                         </div>
 
                         {{-- statistik pengajuan divisi --}}

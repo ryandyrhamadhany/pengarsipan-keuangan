@@ -7,13 +7,27 @@ use App\Models\BudgetSubmission;
 use App\Models\Cabinet;
 use App\Models\FundingSource;
 use App\Models\PaymentMethod;
+use App\service\features\domain\arsip\ArsipService;
+use App\service\features\domain\pengajuan\SubmissionService;
+use App\service\features\domain\verifikasi\strategy\VerificationBendaharaResolver;
+use App\service\features\domain\verifikasi\strategy\VerificationKeuanganResolver;
 use App\service\features\domain\verifikasi\VerificationService;
 use App\service\features\handler\checklist_factory\ChecklistFactory;
+use App\service\features\handler\ChecklistBuilder;
+use App\service\features\handler\PDFProcessor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class VerificationController extends Controller
 {
+    public function __construct(
+        protected VerificationService $service,
+        protected SubmissionService $submitService,
+        protected ChecklistBuilder $checklist,
+        protected PDFProcessor $pdf,
+        protected ArsipService $arsip
+    ) {}
+
     public function list_verify_keuangan()
     {
         $all_submit = BudgetSubmission::latest()->paginate(10, ['*'], 'all_submit');
@@ -55,16 +69,16 @@ class VerificationController extends Controller
 
     public function get_item_keuangan(string $id)
     {
-        $service = new VerificationService();
-        $checklistFactory = new ChecklistFactory();
+        // $service = new VerificationService();
+        // $checklistFactory = new ChecklistFactory();
 
-        $pengajuan = $service->getItemKeuangan($id);
+        $pengajuan = $this->submitService->getSubmissionById($id);
 
         // set default value untuk file requirement 
-        $checklistFactory->setDefaultValueChecklist($pengajuan);
+        // $this->checklist->setDefaultValueChecklist($pengajuan);
 
         // ambil value checklist
-        $result = $checklistFactory->getChecklistValue($pengajuan);
+        $result = $this->submitService->getChecklistValueBySubmission($pengajuan);
 
         $namaKegiatan   = $result['nama_kegiatan'] ?? '-';
         $noKuitansi     = $result['noKuitansi'] ?? '-';
@@ -122,8 +136,15 @@ class VerificationController extends Controller
 
     public function verify_keuangan(Request $request, string $id)
     {
-        $service = new VerificationService();
-        $result = $service->keuanganVerify($request, $id);
+        // $service = new VerificationService();
+        $user = Auth::user();
+        $strategy = new VerificationKeuanganResolver($this->checklist);
+        $result = $this->service->verify(
+            $id,
+            $user,
+            $request,
+            $strategy
+        );
         if ($result) {
             return redirect()->route('verify.list.keuangan')->with('success', 'Berhasil kirim tanggapan');
         } else {
@@ -134,15 +155,32 @@ class VerificationController extends Controller
     }
     public function verify_bendahara(Request $request, string $id)
     {
-        $service = new VerificationService();
-        $result = $service->BendaharaVerify($request, $id);
-        if ($result) {
-            return redirect()->route('verify.list.bendahara')->with('success', 'Berhasil kirim tanggapan');
-        } else {
+        // $service = new VerificationService();
+        $user = Auth::user();
+        $strategy = new VerificationBendaharaResolver($this->pdf, $this->checklist);
+
+        $resultbyverify = $this->service->verify(
+            $id,
+            $user,
+            $request,
+            $strategy
+        );
+
+        if (! $resultbyverify) {
             return redirect()
                 ->route('verify.list.bendahara')
                 ->with('error', 'Pengajuan ini sedang diperiksa oleh petugas keuangan lain');
         }
+
+        $resultbyarsip = $this->arsip->createDigitalArsipByVerifySubmit($strategy);
+
+        if (! $resultbyarsip) {
+            return redirect()
+                ->route('verify.list.bendahara')
+                ->with('error', 'Pengajuan ini sedang diperiksa oleh petugas keuangan lain');
+        }
+
+        return redirect()->route('verify.list.bendahara')->with('success', 'Berhasil kirim tanggapan');
     }
     public function verify_ppspm(Request $request, string $id)
     {

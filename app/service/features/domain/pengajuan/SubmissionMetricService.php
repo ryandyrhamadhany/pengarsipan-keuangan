@@ -6,6 +6,12 @@ use App\Models\BudgetSubmission;
 
 class SubmissionMetricService
 {
+    public function getCountAllSubmit(int $id): int
+    {
+        return BudgetSubmission::with('user')
+            ->where('user_id', $id)
+            ->count();
+    }
     public function getSubmitCountByMounth(int $id): int
     {
         return BudgetSubmission::with('user')

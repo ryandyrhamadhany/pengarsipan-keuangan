@@ -310,7 +310,7 @@
                         </div>
 
                         <div class="flex gap-2">
-                            <a href="{{ route('file.stream', $pengajuan->id) }}" target="_blank"
+                            <a href="{{ route('submit.stream', $pengajuan->id) }}" target="_blank"
                                 class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-700">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -320,7 +320,7 @@
                                 </svg>
                                 Lihat
                             </a>
-                            <a href="{{ route('file.download', $pengajuan->id) }}"
+                            <a href="{{ route('submit.download', $pengajuan->id) }}"
                                 class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -456,7 +456,7 @@
                                 <p class="mb-1 text-sm font-semibold text-blue-900">Informasi Tambahan</p>
                                 <p class="mb-3 text-xs text-blue-700">File metadata excel kelengkapan pengajuan
                                     (opsional)</p>
-                                <a href="{{ route('file.access.metadata', $pengajuan->id) }}"
+                                <a href="{{ route('submit.donwload_metadata', $pengajuan->id) }}"
                                     class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-blue-700">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
