@@ -247,6 +247,81 @@
 
                             {{ $items->links() }}
                         </div>
+                        <div class="mt-4 rounded-md border border-gray-200 p-4">
+                            <div class="mb-4 text-lg font-semibold text-gray-700">
+                                Penjelasan Singkat
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                {{-- tahap 1 --}}
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-700">
+                                        Pengajuan Tahap 1
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        Pengajuan dengan tanda <span class="font-bold text-gray-400">Belum
+                                            Diperiksa</span> dan <span class="font-bold text-red-500">Belum
+                                            Diverifikasi</span> berarti pengajuan belum dilihat dan diperiksa oleh
+                                        verifikator keuangan
+                                        <span class="font-bold">anda masih bisa mengedit dan menghapus
+                                            pengajuan</span>
+                                        untuk <span class="font-bold">membatalkan pengajuan</span>
+                                    </div>
+                                </div>
+                                {{-- tahap 2 --}}
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-700">
+                                        Pengajuan Tahap 2
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        Pengajuan dengan tanda <span class="font-bold text-yellow-500">Belum
+                                            Lengkap</span> dan <span class="font-bold text-red-500">Belum
+                                            Diverifikasi</span> berarti pengajuan sudah diperiksa oleh
+                                        verifikator keuangan namun masih ada <span class="font-bold">kesalahan dalam
+                                            pengajuan</span>
+                                        serta jika terdapat status <span
+                                            class="font-bold text-orange-500">Dikembalikan</span> anda diminta
+                                        memperbaiki
+                                        pengajuan anda
+                                        <span class="font-bold">tapi bukan lewat pengeditan pengajuan</span> tapi
+                                        memperbaiki dengan
+                                        <span class="font-bold">membuka halaman detail pengajuan di form perbaikan
+                                            pengajuan</span> yang tersedia
+                                        maka status <span class="font-bold text-orange-500">Dikembalikan</span> akan
+                                        menghilang dan tinggal menunggu verifikator
+                                        memverifikasi pengajuan
+                                    </div>
+                                </div>
+                                {{-- tahap 3 --}}
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-700">
+                                        Pengajuan Tahap 3
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        Pengajuan dengan tanda <span class="font-bold text-green-500">Lengkap</span>
+                                        dan <span class="font-bold text-green-500">Diverifikasi</span> berarti
+                                        pengajuan sudah diverifikasi oleh
+                                        verfikator keuangan
+                                        namun <span class="font-bold">anda tetap masih bisa mengedit atau
+                                            menghapus</span>
+                                        pengajuan jika anda ingin membatalkan pengajuan anda
+                                    </div>
+                                </div>
+                                {{-- tahap 4 --}}
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-700">
+                                        Pengajuan Tahap 4
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        Pengajuan dengan tanda <span class="font-bold text-green-500">Selesai</span>
+                                        dan <span class="font-bold text-blue-500">Diarsipkan</span> berarti pengajuan
+                                        sudah menyelesaikan
+                                        tahapan administrasinya dan sudah di verifikasi oleh Bendahara
+                                        dan dalam tahap ini <span class="font-bold">anda sudah tidak bisa mengedit atau menghapus pengajuan</span> anda
+                                        dan pengajuan anda akan tersimpan sebagai <span class="font-bold">arsip</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="w-[30%] p-4">
                         <div class="mb-2 text-lg font-bold text-gray-700">
@@ -266,7 +341,8 @@
                             <div class="w-52 text-center text-xs text-gray-500">Silahkan isi data yang diperlukan untuk
                                 membuat pengajuan</div>
                             <a href="{{ route('submit.create') }}"
-                                class="rounded-lg bg-blue-500 p-2 px-4 font-bold text-white hover:bg-blue-600 transition-all duration-200">Buat Pengajuan</a>
+                                class="rounded-lg bg-blue-500 p-2 px-4 font-bold text-white transition-all duration-200 hover:bg-blue-600">Buat
+                                Pengajuan</a>
                         </div>
 
                         {{-- statistik pengajuan divisi --}}
@@ -325,7 +401,7 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="space-y-3 rounded-lg border border-gray-200 p-4">
+                            {{-- <div class="space-y-3 rounded-lg border border-gray-200 p-4">
                                 <div class="flex gap-2">
                                     <span
                                         class="inline-flex items-center rounded-md bg-green-100 px-2 py-1 text-xs font-medium text-green-700">
@@ -446,7 +522,7 @@
                                     </div>
                                     <p class="text-xs text-gray-500"> pengajuan belum diarsipkan</p>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
                 </div>

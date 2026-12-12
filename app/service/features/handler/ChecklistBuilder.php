@@ -218,6 +218,32 @@ class ChecklistBuilder
         return $valueResult;
     }
 
+    public function getInvalidRuleFromSubmit(BudgetSubmission $budgetSubmission): array
+    {
+        if (Storage::disk('private')->exists($budgetSubmission->path_file_requirements_status)) {
+            $filePathMetadata = Storage::disk('private')->path($budgetSubmission->path_file_requirements_status);
+            $spreadsheet = IOFactory::load($filePathMetadata);
+            $worksheet = $spreadsheet->getActiveSheet();
+        }
+
+        $startCekCell = 7;
+        $endCekCell = 36;
+
+        $valueResult = [];
+
+        for ($i = $startCekCell; $i <= $endCekCell; $i++) {
+            if ($worksheet->getCell("E" . "{$i}")->getValue() == 'Y' || $worksheet->getCell("H" . "{$i}")->getValue() == 'Y') {
+                $value = [
+                    $worksheet->getCell("E" . "{$i}")->getValue(),
+                    $worksheet->getCell("H" . "{$i}")->getValue()
+                ];
+                $valueResult[] = [$worksheet->getCell("C" . "{$i}")->getValue(), $value];
+            }
+        }
+
+        return $valueResult;
+    }
+
     // ======================================================================= FITUR TAMBAHAN
     public function getPath(string $path)
     {

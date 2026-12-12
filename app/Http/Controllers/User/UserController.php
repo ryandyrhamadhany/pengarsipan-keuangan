@@ -7,6 +7,7 @@ use App\Models\BudgetSubmission;
 use App\Models\Pengajuan;
 use App\service\features\domain\pengajuan\SubmissionMetricService;
 use App\service\features\domain\pengajuan\SubmissionService;
+use App\service\user\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -16,7 +17,8 @@ class UserController extends Controller
 
     public function __construct(
         protected SubmissionService $service,
-        protected SubmissionMetricService $metric
+        protected SubmissionMetricService $metric,
+        protected UserService $userService
     ) {}
 
     public function index() // dashboard pengajuan
@@ -27,6 +29,12 @@ class UserController extends Controller
         $belum_lengkap = $this->metric->getSubmitNeedFixCount($userId);
         $belum_diverifikasi = $this->metric->getSubmitWaitingVerifyCount($userId);
         $selesai = $this->metric->getSubmitIsDone($userId);
+
+        $return_submit_item = $this->userService->getReturnSubmitsPaginate($userId)->paginate(5,['*'], 'return_submit');
+        $return_submit = $this->userService->getReturnSubmits($userId);
+        $invalidRuleValue = $this->userService->getInvalidItems($return_submit);
+
+        $TotalSpentBudget = $this->userService->getTotalSpentBudget($userId);
 
         // BudgetSubmission TERBARU
         $submission_new = BudgetSubmission::where('user_id', $userId)
@@ -39,7 +47,10 @@ class UserController extends Controller
             'belum_lengkap',
             'belum_diverifikasi',
             'selesai',
+            'return_submit_item',
+            'invalidRuleValue',
             'submission_new',
+            'TotalSpentBudget',
         ));
     }
 

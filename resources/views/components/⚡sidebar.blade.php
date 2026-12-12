@@ -178,7 +178,7 @@ new class extends Component {
                 $name = [
                     'home' => 'Home',
                     'pengajuan' => 'Pengajuan',
-                    'monitor' => 'Monitoring',
+                    // 'monitor' => 'Monitoring',
                     'notification' => 'Notification',
                     'report' => 'Report',
                 ];
@@ -186,7 +186,7 @@ new class extends Component {
                 $icon = [
                     'home' => 'https://img.icons8.com/?size=25&id=83326&format=png&color=ffffff',
                     'pengajuan' => 'https://img.icons8.com/?size=25&id=78617&format=png&color=ffffff',
-                    'monitor' => 'https://img.icons8.com/?size=25&id=79886&format=png&color=ffffff',
+                    // 'monitor' => 'https://img.icons8.com/?size=25&id=79886&format=png&color=ffffff',
                     'notification' => 'https://img.icons8.com/?size=25&id=83193&format=png&color=ffffff',
                     'report' => 'https://img.icons8.com/?size=25&id=9iXtu2VfY_2G&format=png&color=ffffff',
                 ];
@@ -194,7 +194,7 @@ new class extends Component {
                 $route = [
                     'home' => route('user.dashboard'),
                     'pengajuan' => route('submit.index'),
-                    'monitor' => route('user.monitoring'),
+                    // 'monitor' => route('user.monitoring'),
                     'notification' => route('notifications.index'),
                     'report' => route('report.submiter'),
                 ];
@@ -382,13 +382,13 @@ new class extends Component {
                         <span class="ml-2 text-white">{{ $name['pengajuan'] }}</span>
                     @endif
                 </a>
-                <a href="{{ $route['monitor'] }}"
+                {{-- <a href="{{ $route['monitor'] }}"
                     class="{{ $isOpen ? 'justify-start' : 'justify-center' }} flex items-center gap-4 rounded-lg p-4 transition-colors duration-300 hover:bg-[#0141a2]">
                     <img src="{{ $icon['monitor'] }}" alt="icon">
                     @if ($isOpen)
                         <span class="ml-2 text-white">{{ $name['monitor'] }}</span>
                     @endif
-                </a>
+                </a> --}}
                 <a href="{{ $route['notification'] }}"
                     class="{{ $isOpen ? 'justify-start' : 'justify-center' }} flex items-center gap-4 rounded-lg p-4 transition-colors duration-300 hover:bg-[#0141a2]">
                     <img src="{{ $icon['notification'] }}" alt="icon">
