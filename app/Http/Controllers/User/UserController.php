@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\BudgetSubmission;
+use App\Models\Notification;
 use App\Models\Pengajuan;
 use App\service\features\domain\pengajuan\SubmissionMetricService;
 use App\service\features\domain\pengajuan\SubmissionService;
@@ -37,7 +38,7 @@ class UserController extends Controller
         $TotalSpentBudget = $this->userService->getTotalSpentBudget($userId);
 
         // BudgetSubmission TERBARU
-        $submission_new = BudgetSubmission::where('user_id', $userId)
+        $submission_new = BudgetSubmission::with('user')->where('user_id', $userId)
             ->latest()
             ->take(5)
             ->paginate(5, ['*'], 'new_submit');
@@ -52,6 +53,13 @@ class UserController extends Controller
             'submission_new',
             'TotalSpentBudget',
         ));
+    }
+
+    public function notification()
+    {
+        $user = Auth::user();
+        $notification = Notification::with('user')->where('user_id', $user->id)->latest()->paginate(10, ['*'], 'notif_divisi');
+        return view('user.notification.notification', compact('notification'));
     }
 
     public function worklist()

@@ -195,7 +195,7 @@ new class extends Component {
                     'home' => route('user.dashboard'),
                     'pengajuan' => route('submit.index'),
                     // 'monitor' => route('user.monitoring'),
-                    'notification' => route('notifications.index'),
+                    'notification' => route('divisi.notification'),
                     'report' => route('report.submiter'),
                 ];
             }

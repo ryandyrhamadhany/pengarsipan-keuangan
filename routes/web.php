@@ -162,12 +162,16 @@ Route::middleware('auth', 'verified')->group(function () {
 
 // route tampilan
 Route::middleware('auth', 'verified')->group(function () {
-    // route tampilan user
+
+    // route tampilan divisi -------------------------------------- sudah fix
     Route::resource('/submit', SubmissionWebController::class)
         ->only(['index', 'create', 'show', 'edit']);
     Route::get('/submit/type/{type}', [SubmissionWebController::class, 'getItemByType'])->name('submit.type');
-
-    Route::get('/divisi/monitor', [UserController::class, 'worklist'])->name('user.monitoring');
+    Route::get('/divisi/notification', [UserController::class, 'notification'])->name('divisi.notification');
+    Route::get('/report/divisi', [ReportController::class, 'report_pengajuan'])->name('report.submiter');
+    Route::get('/report/divisi/all', [ReportController::class, 'my_all_report_pengajuan'])->name('report.submiter.all');
+    Route::get('/report/divisi/nominal', [ReportController::class, 'my_total_report_pengajuan'])->name('report.submiter.nominal');
+    // Route::get('/divisi/monitor', [UserController::class, 'worklist'])->name('user.monitoring');
 
     // route tampilan keuangan
     Route::get('/verification/keuangan', [VerificationController::class, 'list_verify_keuangan'])->name('verify.list.keuangan');
@@ -197,9 +201,6 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::get('/administrator/manage/user', [AdminController::class, 'kelola_user'])->name('admin.kelola');
 
     // route tampilan report
-    Route::get('/report/divisi', [ReportController::class, 'report_pengajuan'])->name('report.submiter');
-    Route::get('/report/divisi/all', [ReportController::class, 'my_all_report_pengajuan'])->name('report.submiter.all');
-    Route::get('/report/divisi/nominal', [ReportController::class, 'my_total_report_pengajuan'])->name('report.submiter.nominal');
 
     Route::get('/report/keuangan', [ReportController::class, 'report_keuangan'])->name('report.keuangan');
     Route::get('/report/keuangan/all', [ReportController::class, 'report_all_submit'])->name('report.keuangan.all');
