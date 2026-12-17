@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Keuangan;
 use App\Http\Controllers\Controller;
 use App\Models\BudgetSubmission;
 use App\Models\Pengajuan;
+use App\service\features\domain\verifikasi\VerificationMetricService;
+use App\service\features\domain\verifikasi\VerificationService;
+use App\service\keuangan\KeuanganService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Mpdf;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -14,66 +18,47 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class KeuanganController extends Controller
 {
+    public function __construct(
+        protected VerificationMetricService $metric,
+        protected KeuanganService $service,
+    ) {}
+
     public function index(Request $request)
     {
-        // ================= QUERY DASAR =================
-        $query = BudgetSubmission::with('user');
+        $id = Auth::user()->id;
 
-        // ================= FILTER =================
-        if ($request->search) {
-            $query->where('pengajuan_name', 'like', '%' . $request->search . '%');
-        }
+        $item_is_repair = $this->service->getRepairSubmit($id)->paginate(5, ["*"], 'repair_item');
+        $item_is_return = $this->service->getReturnSubmit($id)->paginate(5, ["*"], 'return_item');
+        $item_new = $this->service->getNewSubmit($id)->paginate(5, ["*"], 'new_item');
 
-        if ($request->status) {
-            switch ($request->status) {
-                case 'belum_diperiksa':
-                    $query->where('requirements_status', 'Belum Diperiksa');
-                    break;
+        $rekapRole = BudgetSubmission::with('user')->join('users', 'budget_submissions.user_id', '=', 'users.id')
+            ->select(
+                'users.role as role',
+                DB::raw('COUNT(budget_submissions.id) as total')
+            )
+            ->groupBy('users.role')
+            ->get();
 
-                case 'belum_lengkap':
-                    $query->where('requirements_status', 'Belum Lengkap');
-                    break;
-
-                case 'lengkap':
-                    $query->where('requirements_status', 'Lengkap');
-                    break;
-
-                case 'belum_diverifikasi':
-                    $query->where('verification_status', 0);
-                    break;
-
-                case 'diverifikasi':
-                    $query->where('verification_status', 1);
-                    break;
-
-                case 'diarsipkan':
-                    $query->where('is_archive', 1);
-                    break;
-            }
-        }
-
-        $pengajuans = $query->latest()->get();
-
-
+        // Pisahkan ke dalam dua variabel array untuk Chart.js
+        $role = $rekapRole->pluck('role');
+        $total = $rekapRole->pluck('total');
 
         // ================= STATISTIK =================
-        $total_pengajuan = BudgetSubmission::count();
+        $repair = $this->metric->getCountSubmitIsRepair($id);
+        $return = $this->metric->getCountSubmitIsReturn($id);
+        $not_verify = $this->metric->getCountIsNotVerify($id);
+        $is_verify = $this->metric->getCountIsVerifyThisMount($id);
 
-        $perlu_diperiksa = BudgetSubmission::whereIn('requirements_status', [
-            'Belum Lengkap',
-            'Belum Diperiksa'
-        ])->count();
-
-        $belum_diverifikasi = BudgetSubmission::where('verification_status', 0)->count();
-
-        $sudah_diverifikasi = BudgetSubmission::where('verification_status', 1)->count();
-
-        return view('keuangan.home', compact(
-            'pengajuans',
-            'total_pengajuan',
-            'perlu_diperiksa',
-            'belum_diverifikasi',
-            'sudah_diverifikasi'
+        return view('keuangan.dashboard', compact(
+            'item_is_repair',
+            'item_is_return',
+            'item_new',
+            'repair',
+            'return',
+            'not_verify',
+            'is_verify',
+            'role',
+            'total',
         ));
     }
 

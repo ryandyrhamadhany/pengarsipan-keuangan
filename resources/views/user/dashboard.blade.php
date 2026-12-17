@@ -281,7 +281,6 @@
                         <div class="mb-2 text-lg font-semibold text-gray-700">
                             Report
                         </div>
-
                         <div class="space-y-3">
                             {{-- Card 1 --}}
                             <a href="{{ route('report.submiter.all') }}"
